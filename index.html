@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner 2027 · Juana</title>
+<style>
+:root{--bg:#fff7fa;--card:#fff;--ink:#402233;--mut:#9a6b80;--pink:#e7548c;--soft:#fde3ee;--line:#f6cddc;--vio:#8b6fd8;--gold:#e9b949;--mint:#5bb8a6}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+aside{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:22px;color:var(--pink);padding:0 10px 4px}aside p{color:var(--mut);font-size:13px;padding:0 10px 16px}
+aside button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:10px;font:inherit;cursor:pointer;color:var(--ink)}
+aside button.on,aside button:hover{background:var(--soft);font-weight:700}
+main{flex:1;padding:30px 22px 70px;max-width:980px;margin:0 auto;width:100%}
+section{display:none}section.on{display:block}
+.hero{text-align:center;padding:26px 10px}.hero .y{font-size:66px;font-weight:800;color:var(--pink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 4px 14px rgba(231,84,140,.06)}
+h2{font-size:28px;margin:8px 0 6px}h3{color:var(--pink);margin-bottom:10px}.sub{color:var(--mut);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+label{display:flex;gap:9px;padding:6px 0;cursor:pointer;line-height:1.35}input[type=checkbox]{width:19px;height:19px;accent-color:var(--pink);flex:none}
+label.done{color:var(--mut);text-decoration:line-through}
+.bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,#f7a8c4,var(--pink));width:0;transition:.3s}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;flex:none}
+.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+.item button{border:0;background:none;color:var(--pink);cursor:pointer;font:inherit}
+.vision{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.vision div{border-radius:20px;padding:26px 14px;color:#fff;min-height:150px}
+.vision b{font-size:19px}.vision p{font-size:14px;margin-top:8px;line-height:1.4}
+.v1{background:linear-gradient(135deg,#e7548c,#f7a8c4)}.v2{background:linear-gradient(135deg,#8b6fd8,#b79ced)}
+.v3{background:linear-gradient(135deg,#e9b949,#f2d07e)}.v4{background:linear-gradient(135deg,#5bb8a6,#93d8c8)}
+.v5{background:linear-gradient(135deg,#e87a5d,#f4a988)}.v6{background:linear-gradient(135deg,#6d9de0,#a3c4f0)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-height:120px}.day b{color:var(--pink)}
+.num{font-size:34px;font-weight:800;color:var(--pink)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--soft);text-align:left;font-size:14px}
+.dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}.dot.on{background:var(--pink)}
+@media(max-width:720px){aside{width:64px;padding:16px 6px}aside h1,aside p{display:none}aside button{text-align:center;font-size:19px}aside button span{display:none}main{padding:20px 14px 60px}}
+</style></head><body>
+<div class="layout">
+<aside><h1>2027 💗</h1><p>Planner de Juana<br>plan de acción, no solo vision board</p>
+<nav id="nav"></nav></aside>
+<main id="main"></main>
+</div>
+<script>
+const S=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('p27-'+k)||'null'):localStorage.setItem('p27-'+k,JSON.stringify(v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const areas=[
+['inicio','🏠','Inicio'],['mirar','👀','Primero, mirar atrás'],['vision','✨','Visión con acción'],
+['metas','🎯','Metas 2027'],['habitos','🌱','Hábitos'],['bloques','⏰','Bloques de tiempo'],
+['escuela','🎓','Escuela'],['finanzas','💰','Finanzas'],['presupuesto','🧾','Presupuesto'],
+['sport','🏀','TheSportByHer'],['dibujo','🎨','Dibujo digital'],['libros','📚','Librero'],
+['outfits','👗','Outfits'],['numeros','🔢','Mi año en números'],['notas','📝','Notas']];
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+areas.forEach(([id,ico,name],i)=>{
+ const b=document.createElement('button');b.innerHTML=ico+' <span>'+name+'</span>';b.onclick=()=>show(id);b.id='b-'+id;nav.appendChild(b);
+ const s=document.createElement('section');s.id='s-'+id;main.appendChild(s);
+});
+function show(id){areas.forEach(([a])=>{document.getElementById('s-'+a).classList.toggle('on',a===id);document.getElementById('b-'+a).classList.toggle('on',a===id)});window.scrollTo(0,0)}
+function checks(id,items){return '<div class="card"><h3>'+id+'</h3>'+items.map((t,i)=>'<label><input type="checkbox" data-k="'+id+i+'">'+t+'</label>').join('')+'</div>'}
+function list(id,title,ph,extra=''){return `<div class="card"><h3>${title}</h3><div id="list-${id}"></div>
+<div class="row" style="margin-top:12px"><input type="text" id="in-${id}" placeholder="${ph}">${extra}
+<button class="btn" onclick="addItem('${id}')">Agregar</button></div></div>`}
+window.addItem=id=>{const inp=document.getElementById('in-'+id);if(!inp.value.trim())return;
+ const amt=document.getElementById('amt-'+id);const a=S(id)||[];a.push({t:inp.value.trim(),n:amt?+amt.value||0:0,done:false});S(id,a);renderLists();inp.value='';if(amt)amt.value=''};
+window.delItem=(id,i)=>{const a=S(id)||[];a.splice(i,1);S(id,a);renderLists()};
+window.togItem=(id,i)=>{const a=S(id)||[];a[i].done=!a[i].done;S(id,a);renderLists()};
+function renderLists(){document.querySelectorAll('[id^="list-"]').forEach(el=>{const id=el.id.slice(5);const a=S(id)||[];
+ el.innerHTML=a.length?a.map((x,i)=>`<div class="item"><span style="${x.done?'text-decoration:line-through;color:var(--mut)':''}">
+ <input type="checkbox" ${x.done?'checked':''} onchange="togItem('${id}',${i})"> ${esc(x.t)}${x.n?' · $'+x.n.toLocaleString() :''}</span>
+ <button onclick="delItem('${id}',${i})">✕</button></div>`).join(''):'<p class="sub">Todavía nada por aquí.</p>'});
+ const g=S('gastos')||[],ing=S('ingresos')||[];
+ const tg=g.reduce((s,x)=>s+x.n,0),ti=ing.reduce((s,x)=>s+x.n,0);
+ const el=document.getElementById('pres-resumen');if(el)el.innerHTML=
+  `<div class="grid"><div class="card"><h3>Ingresos</h3><div class="num">$${ti.toLocaleString()}</div></div>
+   <div class="card"><h3>Gastos</h3><div class="num">$${tg.toLocaleString()}</div></div>
+   <div class="card"><h3>Queda</h3><div class="num">$${(ti-tg).toLocaleString()}</div></div></div>`;}
+
+const hoy=new Date(),saludo=hoy.getHours()<12?'Buenos días':hoy.getHours()<19?'Buenas tardes':'Buenas noches';
+document.getElementById('s-inicio').innerHTML=`
+<div class="hero"><div class="y">2027</div><p>Abriendo tu planner 💗</p>
+<h2>${saludo}, Juana</h2><p class="sub">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+<p><b>¿Un vision board bonito? No. Un plan de acción para convertirme en la mujer que quiero ser en 2027.</b></p></div>
+<div class="card"><h3>Mi progreso</h3><div class="bar"><div id="barra"></div></div><p id="conteo" style="margin-top:8px"></p></div>
+<div class="grid">
+${checks('Próximos pasos',['Cerrar bien el semestre','Publicar la nota de la final','Primer video narrado con mi voz','Mi primer dibujo completo coloreado','Seguir mi plan de pagos','Aplicar a un trabajo remoto flexible'])}
+${checks('Esta semana',['Revisar mi planner en la mañana','Crear contenido para TheSportByHer','Dibujar 15 minutos','Practicar inglés','Mover mi cuerpo'])}
+</div>
+<div class="card"><h3>Cómo me hablo a mí misma</h3><p class="sub">Elige tus frases. Sé específica, empieza chiquito, conviértete en ella.</p>
+<textarea id="frases" rows="4" placeholder="Este capítulo me pertenece…"></textarea></div>
+<div class="card"><h3>Elige tu propia felicidad</h3><p>Enamórate de ti. Una acción chiquita hoy vale más que diez fotos bonitas.</p></div>`;
+
+document.getElementById('s-mirar').innerHTML=`<h2>👀 Primero, mirar atrás</h2><p class="sub">Antes de planear 2027, mira tu 2026 con honestidad.</p>
+${list('logros','Lo que sí logré en 2026','Un logro, aunque sea chiquito…')}
+${list('aprendizajes','Lo que aprendí','Una lección de este año…')}
+${list('soltar','Lo que dejo atrás','Algo que ya no cargo en 2027…')}
+<div class="card"><h3>Mi carta para cerrar el año</h3><textarea id="carta" rows="6" placeholder="Querida Juana de 2026…"></textarea></div>`;
+
+const vision=[['v1','Dinero','Meta en cuentas: $50,000 al mes.','Acción: registrar cada movimiento y seguir el plan de pagos cada semana.'],
+['v2','TheSportByHer','Ella narra el deporte, con su voz.','Acción: publicar una nota y un video cada semana.'],
+['v3','Escuela','Semestre cerrado bien, sin tareas al último día.','Acción: revisar pendientes cada lunes.'],
+['v4','Cuerpo','Moverme cada día, sentirme fuerte.','Acción: entrenar según mi plan semanal.'],
+['v5','Dibujo','Mi primer dibujo completo coloreado.','Acción: 15 minutos de Krita al día.'],
+['v6','Vida','Tiempo para mí, sin culpa.','Acción: un rato libre agendado cada semana.']];
+document.getElementById('s-vision').innerHTML=`<h2>✨ Visión con acción</h2><p class="sub">Cada foto lleva una acción. Sin acción, es solo decoración.</p>
+<div class="vision">${vision.map(v=>`<div class="${v[0]}"><b>${v[1]}</b><p>${v[2]}</p><p><b>${v[3]}</b></p></div>`).join('')}</div>
+${list('vision-acciones','Mis fotos y su acción','Foto o meta → acción concreta…')}
+<p class="sub">Tus fotos de Pinterest van aquí en cuanto me pases tus tableros.</p>`;
+
+document.getElementById('s-metas').innerHTML=`<h2>🎯 Metas 2027</h2><p class="sub">Por trimestre, específicas y chiquitas.</p><div class="grid">
+${checks('Quarter 1 · Ene–Mar',['Arrancar el semestre organizada','TheSportByHer publicando cada semana','Bocetos sin miedo en Krita'])}
+${checks('Quarter 2 · Abr–Jun',['Cerrar el semestre sin adeudos','Página de fútbol femenil','Primer dibujo coloreado completo'])}
+${checks('Quarter 3 · Jul–Sep',['Videos dinámicos cada semana','Fichas de jugadoras tipo wiki','Cumpleaños de Derek · 12 sep 🎂'])}
+${checks('Quarter 4 · Oct–Dic',['Cubrir la final de la Liga Femenil','Portadas dibujadas por mí','Cerrar el año sin deudas nuevas'])}
+</div>${list('metas-extra','Metas que se me ocurran','Una meta nueva…')}`;
+
+const habitos=['Mover mi cuerpo','Tiempo presente en mi propósito','Crear contenido para TheSportByHer','Practicar inglés','Dibujar 15 minutos','Revisar mi planner en la mañana','Leer'];
+document.getElementById('s-habitos').innerHTML=`<h2>🌱 Hábitos</h2><p class="sub">Marca tus días de la semana. La racha se construye de a uno.</p>
+<div class="card"><table><tr><th>Hábito</th>${['L','M','X','J','V','S','D'].map(d=>'<th>'+d+'</th>').join('')}</tr>
+${habitos.map((h,i)=>'<tr><td>'+h+'</td>'+[0,1,2,3,4,5,6].map(d=>`<td><button class="dot" data-h="${i}-${d}" onclick="dot(this)"></button></td>`).join('')+'</tr>').join('')}
+</table></div>${checks('Hábitos de hoy',habitos)}`;
+window.dot=b=>{b.classList.toggle('on');S('dot-'+b.dataset.h,b.classList.contains('on'))};
+
+document.getElementById('s-bloques').innerHTML=`<h2>⏰ Bloques de tiempo</h2><p class="sub">Tu día en bloques, no en pendientes sueltos.</p>
+${list('bloques','Bloques de hoy','7:00–9:00 · Clase / estudio / contenido…')}
+<div class="card"><h3>Mi semana tipo</h3><div class="week">
+${[['Lunes','Clases + contenido'],['Martes','Libre 💗 dibujo'],['Miércoles','Clases + estudio'],['Jueves','Clases + gym'],['Viernes','Clases + video'],['Sábado','Clases + descanso'],['Domingo','Libre 💗 planner']].map(d=>`<div class="day"><b>${d[0]}</b><p>${d[1]}</p></div>`).join('')}
+</div><p class="sub" style="margin-top:10px">Ahorita estás de vacaciones: ajusta tus bloques a tu ritmo y en febrero metemos tu horario nuevo.</p></div>`;
+
+document.getElementById('s-escuela').innerHTML=`<h2>🎓 Escuela</h2><p class="sub">Estás de vacaciones. Cuando regreses, aquí va tu horario nuevo.</p>
+<div class="grid">${checks('Para el regreso',['Conseguir mi horario nuevo','Armar mis clases por día','Revisar intersemestrales','Comprar lo que falte'])}
+${checks('Materias por venir',['Contabilidad Intermedia II','Derecho laboral','Recursos Humanos','Finanzas I','Estadística inferencial','Desarrollo sostenible','Sistemas de control interno'])}</div>
+${list('tareas','Tareas y entregas','Una tarea con fecha…')}`;
+
+document.getElementById('s-finanzas').innerHTML=`<h2>💰 Finanzas</h2><p class="sub">Tu dinero en orden, sin montos inventados.</p>
+<div class="card"><h3>🎯 Meta en cuentas</h3><div class="num">$50,000 al mes</div><p>$600,000 al año</p>
+<div class="row" style="margin-top:12px"><input type="number" id="saldo" placeholder="¿Cuánto llevas en cuentas?">
+<button class="btn" onclick="meta()">Calcular avance</button></div><div class="bar" style="margin-top:14px"><div id="meta-bar"></div></div>
+<p id="meta-txt" style="margin-top:8px"></p></div>
+<div class="grid">${checks('Plan de pagos',['Pagar Nu','Pagar a mi hermana','Pagar BBVA Azul','Extras','No gastar en apps de paga'])}
+${checks('Ingresos por venir',['Beca','Reembolsos pendientes','Trabajo remoto flexible'])}</div>`;
+window.meta=()=>{const v=+document.getElementById('saldo').value||0;S('saldo',v);
+ document.getElementById('meta-bar').style.width=Math.min(100,v/600000*100)+'%';
+ document.getElementById('meta-txt').textContent='$'+v.toLocaleString()+' de $600,000 · te faltan $'+Math.max(0,600000-v).toLocaleString()};
+
+document.getElementById('s-presupuesto').innerHTML=`<h2>🧾 Presupuesto</h2><p class="sub">Lo que entra, lo que sale y lo que queda.</p>
+<div id="pres-resumen"></div>
+${list('ingresos','Ingresos','Concepto…','<input type="number" id="amt-ingresos" placeholder="$">')}
+${list('gastos','Gastos','Concepto…','<input type="number" id="amt-gastos" placeholder="$">')}`;
+
+document.getElementById('s-sport').innerHTML=`<h2>🏀 TheSportByHer</h2><p class="sub">Ella narra el deporte. En inglés, con tu voz y sin tu cara.</p>
+<div class="grid">${checks('Notas por publicar',['Nota de la final de la Liga Femenil','Gabby Williams','Sara Strong, posible pick n.º 1','Calendario Unrivaled'])}
+${checks('Contenido',['Primer video narrado','Compartir en Substack','Compartir en X','TikTok e Instagram','Frase bajo el título'])}</div>
+${list('ideas-sport','Ideas de notas y videos','Una idea…')}`;
+
+document.getElementById('s-dibujo').innerHTML=`<h2>🎨 Dibujo digital</h2><p class="sub">Krita, gratis, desde tu tablet. 15 minutos al día.</p>
+<div class="grid">${checks('Temario',['Calentamiento: líneas y círculos','Bocetos','Coloreado','Difuminado','Dibujo completo coloreado'])}
+${checks('Proyectos',['Portada para TheSportByHer','Una jugadora que admire','Mi primer dibujo para publicar'])}</div>
+${list('dibujos','Dibujos que quiero hacer','Una idea de dibujo…')}`;
+
+document.getElementById('s-libros').innerHTML=`<h2>📚 Librero</h2><p class="sub">Lo que lees y lo que quieres leer.</p>
+${list('libros-leyendo','Estoy leyendo','Título y autor…')}
+${list('libros-quiero','Quiero leer','Título y autor…')}
+${list('libros-leidos','Ya leí','Título · qué me dejó…')}`;
+
+document.getElementById('s-outfits').innerHTML=`<h2>👗 Outfits</h2><p class="sub">Planea tu semana sin pensar en la mañana.</p>
+<div class="week">${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d=>
+`<div class="day"><b>${d}</b><textarea rows="3" data-outfit="${d}" placeholder="Outfit…"></textarea></div>`).join('')}</div>
+${list('outfits-ideas','Ideas de outfits','Una combinación que te guste…')}`;
+
+document.getElementById('s-numeros').innerHTML=`<h2>🔢 Mi año en números</h2><p class="sub">Tu 2027 contado en números que tú eliges.</p>
+<div class="grid">${[['Notas publicadas','num-notas'],['Videos narrados','num-videos'],['Dibujos terminados','num-dibujos'],
+['Libros leídos','num-libros'],['Entrenamientos','num-gym'],['Dinero en cuentas ($)','num-dinero']]
+.map(n=>`<div class="card"><h3>${n[0]}</h3><div class="num" id="${n[1]}">0</div>
+<div class="row"><button class="btn" onclick="bump('${n[1]}',1)">+1</button>
+<button class="btn" style="background:var(--vio)" onclick="bump('${n[1]}',-1)">−1</button></div></div>`).join('')}</div>
+<div class="card"><h3>Rueda de la vida</h3><div id="rueda"></div></div>`;
+window.bump=(id,d)=>{const v=Math.max(0,(S(id)||0)+d);S(id,v);document.getElementById(id).textContent=v};
+['Escuela','Dinero','Cuerpo','TheSportByHer','Dibujo','Familia','Amistades','Descanso'].forEach(a=>{
+ const v=S('rueda-'+a)??5;const f=document.createElement('div');f.className='row';f.style.alignItems='center';
+ f.innerHTML=`<span style="flex:0 0 120px">${a}</span><input type="range" min="0" max="10" value="${v}"><b>${v}</b>`;
+ const r=f.querySelector('input'),b=f.querySelector('b');
+ r.oninput=()=>{b.textContent=r.value;S('rueda-'+a,+r.value)};
+ document.getElementById('rueda').appendChild(f)});
+
+document.getElementById('s-notas').innerHTML=`<h2>📝 Notas</h2><p class="sub">Todo lo demás, aquí. Se guarda en tu dispositivo.</p>
+<div class="card"><textarea id="notas" rows="14" placeholder="Escribe lo que quieras para tu 2027…"></textarea></div>
+${list('pendientes','Pendientes sueltos','Un pendiente…')}`;
+
+function pintar(){const cajas=[...document.querySelectorAll('input[type=checkbox][data-k]')];let h=0;
+ cajas.forEach(c=>{c.checked=!!S('chk-'+c.dataset.k);c.closest('label').classList.toggle('done',c.checked);if(c.checked)h++});
+ document.getElementById('conteo').textContent=h+' de '+cajas.length+' piezas hechas';
+ document.getElementById('barra').style.width=(cajas.length?h/cajas.length*100:0)+'%'}
+document.querySelectorAll('input[type=checkbox][data-k]').forEach(c=>c.onchange=()=>{S('chk-'+c.dataset.k,c.checked);pintar()});
+document.querySelectorAll('.dot').forEach(b=>b.classList.toggle('on',!!S('dot-'+b.dataset.h)));
+['frases','carta','notas'].forEach(id=>{const el=document.getElementById(id);el.value=S(id)||'';el.oninput=()=>S(id,el.value)});
+document.querySelectorAll('[data-outfit]').forEach(el=>{el.value=S('outfit-'+el.dataset.outfit)||'';el.oninput=()=>S('outfit-'+el.dataset.outfit,el.value)});
+['num-notas','num-videos','num-dibujos','num-libros','num-gym','num-dinero'].forEach(id=>document.getElementById(id).textContent=S(id)||0);
+if(S('saldo')){document.getElementById('saldo').value=S('saldo');meta()}
+renderLists();pintar();show('inicio');
+</script></body></html>
